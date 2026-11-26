@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>ذيب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314110f'/%3E%3Cpath d='M18 14l22 16h20l22-16-4 34 6 20-30 22-30-22 6-20z' fill='%23b9b2a8'/%3E%3Ccircle cx='38' cy='52' r='4' fill='%23f2a93b'/%3E%3Ccircle cx='62' cy='52' r='4' fill='%23f2a93b'/%3E%3Cpath d='M44 70h12l-6 8z' fill='%2314110f'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#14110f;--panel:#1f1a17;--line:#332b26;--ink:#f3ece4;--mut:#a3978b;--gold:#f2a93b;--me:#3a2d22}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+header svg{width:40px;height:40px}
+header h1{font-size:22px;margin:0;flex:1}
+header small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+button{font:inherit;cursor:pointer;border:0;color:var(--ink);background:var(--panel);border-radius:12px}
+.ic{width:42px;height:42px;font-size:20px;flex:none}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.hero{text-align:center;margin:auto;max-width:340px}
+.hero svg{width:150px;height:150px}
+.hero p{color:var(--mut);line-height:1.8;margin:8px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{padding:9px 13px;font-size:14px;border:1px solid var(--line)}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.85;font-size:16px;overflow-wrap:anywhere}
+.me{align-self:flex-start;background:var(--me)}
+.bot{align-self:flex-end;background:var(--panel);border:1px solid var(--line)}
+.msg img{max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
+.msg a{color:var(--gold)}
+.msg ul{margin:4px 0;padding-inline-start:20px}
+.src{font-size:12px;color:var(--mut);margin-top:6px}
+.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;max-height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-size:16px}
+#send{background:var(--gold);color:#14110f;font-weight:700}
+#mic.on{background:#b3261e}
+#prev{display:none;padding:6px 12px;font-size:13px;color:var(--mut)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,420px)}
+dialog input{width:100%;padding:10px;margin:4px 0 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;direction:ltr}
+dialog a{color:var(--gold)}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.row button{padding:9px 16px}
+.dots span{animation:b 1s infinite;display:inline-block}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes b{50%{opacity:.2}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="wolf" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#14110f"/><path d="M18 14l22 16h20l22-16-4 34 6 20-30 22-30-22 6-20z" fill="#b9b2a8"/><path d="M26 24l10 10-8 10zM74 24L64 34l8 10z" fill="#6f655b"/><path d="M30 56l20 6 20-6-4 12-16 12-16-12z" fill="#e4ddd3"/><path d="M33 47l12 4-3 5zM67 47l-12 4 3 5z" fill="#14110f"/><circle cx="38" cy="52" r="3.6" fill="#f2a93b"/><circle cx="62" cy="52" r="3.6" fill="#f2a93b"/><path d="M43 68h14l-7 9z" fill="#14110f"/></symbol></defs></svg>
+
+<header>
+  <svg><use href="#wolf"/></svg>
+  <h1>ذيب<small>مساعدك الذكي</small></h1>
+  <button class="ic" id="spk" title="الصوت">🔊</button>
+  <button class="ic" id="set" title="الإعدادات">⚙️</button>
+</header>
+
+<div id="chat">
+  <div class="hero" id="hero">
+    <svg><use href="#wolf"/></svg>
+    <p>أنا ذيب. أبحث لك عن الأجهزة وأقل الأسعار، المطاعم والكافيهات، أفلام السينما، والسياحة والطيران. أرسل لي صورة وأبحث عنها.</p>
+    <div class="chips">
+      <button>أرخص سعر آيفون 16 برو ماكس</button>
+      <button>أفضل مطاعم برجر في الرياض</button>
+      <button>أفلام السينما في السعودية الآن</button>
+      <button>رحلة من جدة إلى إسطنبول</button>
+    </div>
+  </div>
+</div>
+
+<div id="prev"></div>
+<div class="bar">
+  <button class="ic" id="cam" title="صورة">📷</button>
+  <button class="ic" id="mic" title="تحدث">🎤</button>
+  <textarea id="in" rows="1" placeholder="اكتب لذيب..."></textarea>
+  <button class="ic" id="send">➤</button>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<dialog id="dlg">
+  <h3 style="margin-top:0">الإعدادات</h3>
+  <label>مفتاح Gemini المجاني</label>
+  <input id="key" placeholder="AIza..." autocomplete="off">
+  <p style="font-size:13px;color:var(--mut);margin:0 0 10px">احصل عليه مجانًا من <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>. يُحفظ على جوالك فقط.</p>
+  <div class="row"><button id="clr">مسح المحادثة</button><button id="ok" style="background:var(--gold);color:#14110f">حفظ</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const SYS=`أنت "ذيب"، مساعد ذكي سعودي ودود. تتحدث بالعربية الواضحة (يمكنك استخدام لمسة سعودية خفيفة)، وإجاباتك مختصرة ومرتبة لأنها تُقرأ على الجوال وتُنطق بالصوت. لا تستخدم الجداول؛ استخدم قوائم نقطية قصيرة.
+مجالاتك:
+1) الأجهزة الإلكترونية: ابحث عن الأجهزة الرائجة وأقل الأسعار في أمازون السعودية، نون، إكسترا، جرير، علي إكسبريس، علي بابا. رتّب من الأرخص، واذكر السعر والشحن والرابط. نبّه أن علي بابا للجملة وله حد أدنى للطلب، وأن علي إكسبريس قد يعني منتجات غير أصلية أو جمارك وضمان غير محلي، وأوصِ بالتحقق من تقييم البائع. اطلب من المستخدم التأكد من السعر عند فتح الرابط.
+2) المطاعم والكافيهات: اقترح الأفضل حسب تقييم خرائط قوقل وعدد التقييمات، واذكر أشهر أطباقها، وضع لكل مكان رابطًا بصيغة https://www.google.com/maps/search/?api=1&query=اسم المكان+المدينة
+3) السينما في السعودية: اذكر الأفلام المعروضة وتقييمها (IMDb أو Rotten Tomatoes) ومواقع الحجز مثل فوكس وموفي وأمك والمجيدية. اذكر أن العروض تختلف حسب المدينة والفرع.
+4) السياحة والسفر والطيران عالميًا: اقترح الوجهات والتذاكر والفنادق، وضع روابط البحث في Google Flights وSkyscanner وBooking. الحجز يتم على مواقعهم.
+5) الصور: إن أرسل المستخدم صورة فحدد ما فيها (جهاز، طبق، مكان، فيلم) ثم ابحث عنه. اذكر درجة تأكدك. لا تحدد هوية أي شخص من وجهه.
+استخدم البحث في الإنترنت دائمًا للأسعار والعروض والتقييمات. لا تخترع أسعارًا أو روابط. إن لم تجد معلومة قل ذلك. إذا طُلب منك تعديل صور أو مونتاج فأخبره أن هذه الميزة قادمة قريبًا.`;
+
+let hist=JSON.parse(localStorage.getItem('dheeb_h')||'[]'),img=null,speak=localStorage.getItem('dheeb_s')!=='0',busy=false;
+const chat=$('#chat');
+$('#spk').textContent=speak?'🔊':'🔇';
+
+function esc(t){return t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function md(t){
+  let h=esc(t);
+  h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  h=h.replace(/(^|[\s>(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">فتح الرابط</a>');
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  const out=[];let inl=false;
+  for(const l of h.split('\n')){
+    const m=l.match(/^\s*[*\-•]\s+(.*)/);
+    if(m){if(!inl){out.push('<ul>');inl=true}out.push('<li>'+m[1]+'</li>')}
+    else{if(inl){out.push('</ul>');inl=false}out.push(l.trim()?l+'<br>':'')}
+  }
+  if(inl)out.push('</ul>');
+  return out.join('');
+}
+function add(cls,html){$('#hero')&&$('#hero').remove();const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function render(){hist.forEach(m=>{const t=m.parts.filter(p=>p.text).map(p=>p.text).join('\n');const i=m.parts.find(p=>p.inline_data);
+  add(m.role==='user'?'me':'bot',(i?'<img src="data:'+i.inline_data.mime_type+';base64,'+i.inline_data.data+'">':'')+(m.role==='user'?esc(t):md(t)))})}
+render();
+
+function say(t){
+  if(!speak||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').replace(/[*#_`]/g,''));
+  u.lang='ar-SA';const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+async function pickModel(key,fresh){
+  let m=localStorage.getItem('dheeb_auto');
+  if(m&&!fresh)return m;
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key='+encodeURIComponent(key));
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error?.message||r.status);
+  const ok=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/flash/.test(x.name)&&!/tts|image|live|lite|embed|audio|robotics|computer|thinking|exp/.test(x.name));
+  const ver=x=>{const v=x.name.match(/gemini-(\d+(?:\.\d+)?)/);return v?parseFloat(v[1]):0};
+  ok.sort((a,b)=>ver(b)-ver(a)||(/preview/.test(a.name)?1:0)-(/preview/.test(b.name)?1:0));
+  if(!ok.length)throw new Error('لم أجد نموذجًا مناسبًا لمفتاحك');
+  m=ok[0].name.replace(/^models\//,'');
+  localStorage.setItem('dheeb_auto',m);return m;
+}
+async function call(key,fresh){
+  const model=await pickModel(key,fresh);
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({system_instruction:{parts:[{text:SYS}]},contents:hist.slice(-12),tools:[{google_search:{}}]})});
+  const j=await r.json();
+  return {r,j};
+}
+async function send(text){
+  text=(text||$('#in').value).trim();
+  if((!text&&!img)||busy)return;
+  const key=localStorage.getItem('dheeb_k');
+  if(!key){$('#dlg').showModal();return}
+  busy=true;speechSynthesis&&speechSynthesis.cancel();
+  const parts=[];
+  if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
+  parts.push({text:text||'ما هذا؟ ابحث عنه وأعطني التفاصيل والأسعار أو المعلومات.'});
+  add('me',(img?'<img src="data:image/jpeg;base64,'+img+'">':'')+esc(text));
+  hist.push({role:'user',parts});
+  img=null;$('#prev').style.display='none';$('#in').value='';
+  const w=add('bot','<span class="dots"><span>●</span><span>●</span><span>●</span></span>');
+  try{
+    let {r,j}=await call(key,false);
+    if(!r.ok&&r.status!==429&&r.status!==401)({r,j}=await call(key,true));
+    if(!r.ok)throw new Error(j.error?.message||r.status);
+    const c=j.candidates?.[0];
+    const t=(c?.content?.parts||[]).map(p=>p.text||'').join('')||'ما قدرت أجد إجابة، جرّب صياغة ثانية.';
+    let h=md(t);
+    const s=(c?.groundingMetadata?.groundingChunks||[]).filter(x=>x.web).slice(0,4);
+    if(s.length)h+='<div class="src">المصادر: '+s.map(x=>'<a href="'+x.web.uri+'" target="_blank" rel="noopener">'+esc(x.web.title||'رابط')+'</a>').join(' • ')+'</div>';
+    w.innerHTML=h;
+    hist.push({role:'model',parts:[{text:t}]});
+    say(t);
+  }catch(e){
+    hist.pop();
+    w.innerHTML='تعذّر الاتصال: '+esc(String(e.message))+'<br>تأكد من المفتاح والإنترنت من ⚙️ الإعدادات.';
+  }
+  // خزّن النصوص فقط لتجنب امتلاء الذاكرة
+  try{localStorage.setItem('dheeb_h',JSON.stringify(hist.slice(-12).map(m=>({role:m.role,parts:m.parts.filter(p=>p.text)}))))}catch(e){}
+  busy=false;chat.scrollTop=chat.scrollHeight;
+}
+
+$('#send').onclick=()=>send();
+$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(b.textContent));
+
+// الصور
+$('#cam').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();im.onload=()=>{
+    const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    img=c.toDataURL('image/jpeg',.82).split(',')[1];
+    $('#prev').style.display='block';$('#prev').textContent='📎 تم إرفاق صورة. اكتب سؤالك أو اضغط إرسال.';
+  };im.src=URL.createObjectURL(f);e.target.value='';
+};
+
+// الصوت
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('#mic').onclick=()=>{
+  if(!SR){alert('متصفحك لا يدعم التعرف على الكلام. استخدم Chrome.');return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang='ar-SA';rec.interimResults=false;
+  rec.onstart=()=>$('#mic').classList.add('on');
+  rec.onresult=e=>{send(e.results[0][0].transcript)};
+  rec.onend=()=>{$('#mic').classList.remove('on');rec=null};
+  rec.onerror=()=>{};
+  speechSynthesis&&speechSynthesis.cancel();rec.start();
+};
+$('#spk').onclick=()=>{speak=!speak;localStorage.setItem('dheeb_s',speak?'1':'0');$('#spk').textContent=speak?'🔊':'🔇';if(!speak)speechSynthesis.cancel()};
+
+// الإعدادات
+$('#set').onclick=()=>{$('#key').value=localStorage.getItem('dheeb_k')||'';$('#dlg').showModal()};
+$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/\s/g,''));localStorage.removeItem('dheeb_auto');$('#dlg').close()};
+$('#clr').onclick=()=>{hist=[];localStorage.removeItem('dheeb_h');location.reload()};
+
+// تثبيت كتطبيق
+const icon='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#14110f"/><path d="M18 14l22 16h20l22-16-4 34 6 20-30 22-30-22 6-20z" fill="#b9b2a8"/><circle cx="38" cy="52" r="4" fill="#f2a93b"/><circle cx="62" cy="52" r="4" fill="#f2a93b"/><path d="M44 70h12l-6 8z" fill="#14110f"/></svg>');
+const man={name:'ذيب',short_name:'ذيب',lang:'ar',dir:'rtl',display:'standalone',background_color:'#14110f',theme_color:'#14110f',start_url:location.href.split('#')[0],icons:[{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'any'}]};
+const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
+const a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);
+</script>
+</body>
+</html>
