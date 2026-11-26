@@ -164,7 +164,7 @@ async function ask(key){
 async function send(text){
   text=(text||$('#in').value).trim();
   if((!text&&!img)||busy)return;
-  const key=localStorage.getItem('dheeb_k');
+  const key=(localStorage.getItem('dheeb_k')||'').replace(/[^A-Za-z0-9_\-]/g,'');
   if(!key){$('#dlg').showModal();return}
   busy=true;speechSynthesis&&speechSynthesis.cancel();
   const parts=[];
@@ -187,7 +187,8 @@ async function send(text){
     say(t);
   }catch(e){
     hist.pop();
-    w.innerHTML='تعذّر الاتصال: '+esc(String(e.message))+'<br>تأكد من المفتاح والإنترنت من ⚙️ الإعدادات.';
+    const net=/Failed to fetch|NetworkError|Load failed/i.test(String(e.message));
+    w.innerHTML=net?'تعذّر الوصول إلى خوادم قوقل من متصفحك. المفتاح ليس السبب.<br>جرّب: إيقاف VPN أو DNS الخاص أو موفّر البيانات أو حاجب الإعلانات، وبدّل بين الواي فاي وبيانات الجوال.<br><small>'+esc(String(e.message))+' | '+esc(location.host)+'</small>':'خطأ من قوقل: '+esc(String(e.message));
   }
   // خزّن النصوص فقط لتجنب امتلاء الذاكرة
   try{localStorage.setItem('dheeb_h',JSON.stringify(hist.slice(-12).map(m=>({role:m.role,parts:m.parts.filter(p=>p.text)}))))}catch(e){}
@@ -226,7 +227,7 @@ $('#spk').onclick=()=>{speak=!speak;localStorage.setItem('dheeb_s',speak?'1':'0'
 
 // الإعدادات
 $('#set').onclick=()=>{$('#key').value=localStorage.getItem('dheeb_k')||'';$('#dlg').showModal()};
-$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/\s/g,''));localStorage.removeItem('dheeb_list');localStorage.removeItem('dheeb_ok');$('#dlg').close()};
+$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/[^A-Za-z0-9_\-]/g,''));localStorage.removeItem('dheeb_list');localStorage.removeItem('dheeb_ok');$('#dlg').close()};
 $('#clr').onclick=()=>{hist=[];localStorage.removeItem('dheeb_h');location.reload()};
 
 // تثبيت كتطبيق
