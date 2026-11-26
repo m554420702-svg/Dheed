@@ -80,7 +80,7 @@ dialog a{color:var(--gold)}
 <dialog id="dlg">
   <h3 style="margin-top:0">الإعدادات</h3>
   <label>مفتاح Gemini المجاني</label>
-  <input id="key" placeholder="AIza..." autocomplete="off">
+  <input id="key" placeholder="AIza... أو AQ...." autocomplete="off">
   <p style="font-size:13px;color:var(--mut);margin:0 0 10px">احصل عليه مجانًا من <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>. يُحفظ على جوالك فقط.</p>
   <div class="row"><button id="clr">مسح المحادثة</button><button id="ok" style="background:var(--gold);color:#14110f">حفظ</button></div>
 </dialog>
@@ -164,7 +164,7 @@ async function ask(key){
 async function send(text){
   text=(text||$('#in').value).trim();
   if((!text&&!img)||busy)return;
-  const key=(localStorage.getItem('dheeb_k')||'').replace(/[^A-Za-z0-9_\-]/g,'');
+  const key=(localStorage.getItem('dheeb_k')||'').replace(/[^A-Za-z0-9_.\-]/g,'');
   if(!key){$('#dlg').showModal();return}
   busy=true;speechSynthesis&&speechSynthesis.cancel();
   const parts=[];
@@ -227,7 +227,7 @@ $('#spk').onclick=()=>{speak=!speak;localStorage.setItem('dheeb_s',speak?'1':'0'
 
 // الإعدادات
 $('#set').onclick=()=>{$('#key').value=localStorage.getItem('dheeb_k')||'';$('#dlg').showModal()};
-$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/[^A-Za-z0-9_\-]/g,''));localStorage.removeItem('dheeb_list');localStorage.removeItem('dheeb_ok');$('#dlg').close()};
+$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/[^A-Za-z0-9_.\-]/g,''));localStorage.removeItem('dheeb_list');localStorage.removeItem('dheeb_ok');$('#dlg').close()};
 $('#clr').onclick=()=>{hist=[];localStorage.removeItem('dheeb_h');location.reload()};
 
 // تثبيت كتطبيق
