@@ -128,26 +128,38 @@ function say(t){
   speechSynthesis.speak(u);
 }
 
-async function pickModel(key,fresh){
-  let m=localStorage.getItem('dheeb_auto');
-  if(m&&!fresh)return m;
+async function models(key){
+  let c=JSON.parse(localStorage.getItem('dheeb_list')||'null');
+  if(c&&c.length)return c;
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key='+encodeURIComponent(key));
   const j=await r.json();
   if(!r.ok)throw new Error(j.error?.message||r.status);
-  const ok=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/flash/.test(x.name)&&!/tts|image|live|lite|embed|audio|robotics|computer|thinking|exp/.test(x.name));
+  const ok=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/flash/.test(x.name)&&!/tts|image|live|embed|audio|robotics|computer|exp|thinking/.test(x.name));
   const ver=x=>{const v=x.name.match(/gemini-(\d+(?:\.\d+)?)/);return v?parseFloat(v[1]):0};
-  ok.sort((a,b)=>ver(b)-ver(a)||(/preview/.test(a.name)?1:0)-(/preview/.test(b.name)?1:0));
+  const lite=x=>/lite/.test(x.name)?1:0,pre=x=>/preview/.test(x.name)?1:0;
+  ok.sort((a,b)=>lite(a)-lite(b)||ver(b)-ver(a)||pre(a)-pre(b));
   if(!ok.length)throw new Error('لم أجد نموذجًا مناسبًا لمفتاحك');
-  m=ok[0].name.replace(/^models\//,'');
-  localStorage.setItem('dheeb_auto',m);return m;
+  c=ok.map(x=>x.name.replace(/^models\//,''));
+  localStorage.setItem('dheeb_list',JSON.stringify(c));return c;
 }
-async function call(key,fresh){
-  const model=await pickModel(key,fresh);
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key),{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({system_instruction:{parts:[{text:SYS}]},contents:hist.slice(-12),tools:[{google_search:{}}]})});
-  const j=await r.json();
-  return {r,j};
+async function ask(key){
+  const list=await models(key);
+  const last=JSON.parse(localStorage.getItem('dheeb_ok')||'null');
+  const tries=[];
+  if(last)tries.push(last);
+  for(const s of [true,false])for(const m of list.slice(0,4))tries.push({m,s});
+  let err='';
+  for(const t of tries){
+    const body={system_instruction:{parts:[{text:SYS}]},contents:hist.slice(-12)};
+    if(t.s)body.tools=[{google_search:{}}];
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+t.m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(r.ok){localStorage.setItem('dheeb_ok',JSON.stringify(t));return {j,s:t.s}}
+    err=j.error?.message||String(r.status);
+    if(r.status===401||/API key/i.test(err))break;
+  }
+  localStorage.removeItem('dheeb_ok');localStorage.removeItem('dheeb_list');
+  throw new Error(err);
 }
 async function send(text){
   text=(text||$('#in').value).trim();
@@ -163,14 +175,13 @@ async function send(text){
   img=null;$('#prev').style.display='none';$('#in').value='';
   const w=add('bot','<span class="dots"><span>●</span><span>●</span><span>●</span></span>');
   try{
-    let {r,j}=await call(key,false);
-    if(!r.ok&&r.status!==429&&r.status!==401)({r,j}=await call(key,true));
-    if(!r.ok)throw new Error(j.error?.message||r.status);
+    const {j,s:withSearch}=await ask(key);
     const c=j.candidates?.[0];
     const t=(c?.content?.parts||[]).map(p=>p.text||'').join('')||'ما قدرت أجد إجابة، جرّب صياغة ثانية.';
     let h=md(t);
     const s=(c?.groundingMetadata?.groundingChunks||[]).filter(x=>x.web).slice(0,4);
     if(s.length)h+='<div class="src">المصادر: '+s.map(x=>'<a href="'+x.web.uri+'" target="_blank" rel="noopener">'+esc(x.web.title||'رابط')+'</a>').join(' • ')+'</div>';
+    if(!withSearch)h='⚠️ البحث المباشر غير متاح الآن، فقد تكون الأسعار والتقييمات غير محدثة.<br>'+h;
     w.innerHTML=h;
     hist.push({role:'model',parts:[{text:t}]});
     say(t);
@@ -215,7 +226,7 @@ $('#spk').onclick=()=>{speak=!speak;localStorage.setItem('dheeb_s',speak?'1':'0'
 
 // الإعدادات
 $('#set').onclick=()=>{$('#key').value=localStorage.getItem('dheeb_k')||'';$('#dlg').showModal()};
-$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/\s/g,''));localStorage.removeItem('dheeb_auto');$('#dlg').close()};
+$('#ok').onclick=()=>{localStorage.setItem('dheeb_k',$('#key').value.replace(/\s/g,''));localStorage.removeItem('dheeb_list');localStorage.removeItem('dheeb_ok');$('#dlg').close()};
 $('#clr').onclick=()=>{hist=[];localStorage.removeItem('dheeb_h');location.reload()};
 
 // تثبيت كتطبيق
